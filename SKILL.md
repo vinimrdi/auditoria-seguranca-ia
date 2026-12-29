@@ -1,11 +1,12 @@
 ---
 name: auditoria-seguranca-ia
-description: Auditoria de segurança source-first para apps e plataformas gerados por IA (Claude, Lovable, Cursor, Codex, Bolt, v0). Caça falhas típicas de código IA, multi-tenant/RLS, auth client-only, secrets, IDOR, LGPD e OWASP. Relatório com evidência, severidade e correção proposta. Só leitura — nunca aplica patch. Use quando o usuário pedir auditoria de segurança, pentest de código, review de segurança, check de vulnerabilidades, ou análise de app gerado por IA.
+description: Auditoria de segurança source-first para apps e plataformas gerados por IA (Claude, Lovable, Cursor, Codex, Bolt, v0). Caça falhas típicas de código IA, multi-tenant/RLS, auth client-only, secrets, IDOR, LGPD, camada LLM no código (prompt injection, agency, output handling) e OWASP. Relatório com evidência, severidade e correção proposta. Só leitura — nunca aplica patch. Handoff para auditoria-modelos-llm quando o risco é do modelo em si. Use quando o usuário pedir auditoria de segurança, pentest de código, review de segurança, check de vulnerabilidades, ou análise de app gerado por IA.
 metadata:
-  version: "1.0"
+  version: "1.1"
   type: workflow
   focus: ai-generated-apps
   region: br
+  companion: auditoria-modelos-llm
 ---
 
 # Auditoria de Segurança para Apps Gerados por IA
@@ -44,8 +45,10 @@ Siga **nesta ordem**. Não pule etapas de validação.
 2. Item inexistente → **Não se aplica** + uma linha de motivo.
 3. Não confie em auditorias anteriores. Verifique de novo.
 4. Se o código foi gerado por IA (ou parece), ative o bloco de falhas típicas de IA com prioridade máxima.
+5. Se houver chamada a LLM, agente, RAG, MCP ou tools de modelo, carregue `references/llm-app-layer.md` e inclua essa frente no hunt.
 
-Leia `references/ai-failure-modes.md` no início de todo full audit.
+Leia `references/ai-failure-modes.md` no início de todo full audit.  
+Se stack tiver LLM/agente: leia também `references/llm-app-layer.md`.
 
 ### 1. Modelo de ameaça curto
 
@@ -93,6 +96,8 @@ Detalhes e padrões de busca em `references/ai-failure-modes.md`.
 - Dependências com advisory conhecido (só se usuário autorizar rede)
 - Multi-tenant e isolamento → `references/multi-tenant-rls.md`
 - LGPD operacional (quando houver dado pessoal) → `references/lgpd-operacional.md`
+- **Camada LLM no código** (se aplicável) → `references/llm-app-layer.md`  
+  Prompt assembly, agency de tools, output handling, hidden context, RAG permissions, unbounded consumption
 
 ### 5. Second-check e filtro de falso positivo
 
@@ -135,10 +140,24 @@ Listas separadas: Hipóteses, Não se aplica, Observações de boa prática sem 
 
 - SKILL.md (este arquivo) = fluxo e regras.
 - `references/ai-failure-modes.md` = padrões de apps gerados por IA (carregar primeiro).
+- `references/llm-app-layer.md` = integração LLM/agente/RAG/MCP no código + handoff.
 - `references/multi-tenant-rls.md` = isolamento de tenant e políticas.
 - `references/lgpd-operacional.md` = frente LGPD prática.
 - `references/relatorio-template.md` = formato de entrega.
 - `references/owasp-mapa.md` = mapeamento rápido de categorias.
+
+## Handoff — auditoria-modelos-llm
+
+Quando o risco principal for **comportamento do modelo**, supply chain de pesos, jailbreak/eval adversarial ou fine-tune — não só o código em volta — registre no relatório:
+
+```
+HANDOFF_MODELO
+Motivo: …
+Artefatos: …
+Sugestão: auditoria-modelos-llm em modo [config | full]
+```
+
+Não tente substituir a skill de modelos com probes ao vivo a partir desta skill.
 
 ## Diff / PR mode
 
