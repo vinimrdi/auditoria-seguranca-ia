@@ -6,9 +6,11 @@ Foco em:
 
 - Falhas típicas de código gerado por IA (RLS, service_role no front, auth só no client, IDOR, mass assignment, fail-open)
 - Multi-tenant / isolamento de dados
+- Camada LLM no código (prompt injection, excessive agency, output handling, hidden context)
 - LGPD operacional (quando há dado pessoal)
 - Relatório profissional com evidência, severidade e correção proposta
 - **Só leitura** — nunca aplica patch
+- Handoff para **auditoria-modelos-llm** quando o risco é do modelo em si
 
 ## Instalação
 
@@ -35,16 +37,19 @@ Peça explicitamente, por exemplo:
 
 ```
 auditoria-seguranca-ia/
-├── SKILL.md                          # Fluxo principal e regras
+├── SKILL.md                          # Fluxo principal e regras (v1.1)
 ├── README.md
 ├── references/
 │   ├── ai-failure-modes.md           # Padrões prioritários de apps IA
+│   ├── llm-app-layer.md              # LLM/agente/RAG/MCP no código + handoff
 │   ├── multi-tenant-rls.md           # Isolamento de tenant
 │   ├── lgpd-operacional.md           # Frente LGPD prática
 │   ├── relatorio-template.md         # Formato de entrega
 │   └── owasp-mapa.md                 # Classificação rápida
 └── assets/                           # (reservado)
 ```
+
+Skill irmã: **auditoria-modelos-llm** (comportamento do modelo, supply chain de pesos, red-team autorizado).
 
 ## Design 360°
 
